@@ -218,6 +218,21 @@ header[data-testid="stHeader"] {
     box-shadow: 0 4px 14px rgba(40,75,47,0.055);
 }
 
+/* Keep the two main coverage-formula cards aligned */
+.formula-method-card {
+    box-sizing: border-box;
+    height: 320px;
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+}
+
+.formula-method-card .formula-box {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: auto;
+}
+
 .method-card h3 {
     color: #245536 !important;
     font-size: 19px;
@@ -347,6 +362,11 @@ header[data-testid="stHeader"] {
 
     .method-card {
         min-height: auto;
+    }
+
+    .formula-method-card {
+        height: auto;
+        min-height: 300px;
     }
 
     .fraction {
@@ -619,7 +639,7 @@ formula_col1, formula_col2 = st.columns(2)
 with formula_col1:
 
     st.html("""
-    <div class="method-card"
+    <div class="method-card formula-method-card"
          style="border-top-color: #398A45;">
 
         <div style="font-size: 27px;">
@@ -659,7 +679,7 @@ with formula_col1:
 with formula_col2:
 
     st.html("""
-    <div class="method-card"
+    <div class="method-card formula-method-card"
          style="border-top-color: #697EAB;">
 
         <div style="font-size: 27px;">
