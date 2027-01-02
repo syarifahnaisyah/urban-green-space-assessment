@@ -1,5 +1,7 @@
+
 import os
 import base64
+import hashlib
 from io import BytesIO
 
 import streamlit as st
@@ -32,8 +34,6 @@ st.set_page_config(
 st.html("""
 <style>
 
-/* MAIN BACKGROUND */
-
 .stApp,
 [data-testid="stAppViewContainer"],
 [data-testid="stMain"] {
@@ -46,43 +46,25 @@ st.html("""
     padding-bottom: 3rem;
 }
 
-
-/* TOP TOOLBAR */
-
-header[data-testid="stHeader"] {
-    background: #DCE8D9 !important;
-    border-bottom: 1px solid #DCE8D9 !important;
-}
-
+header[data-testid="stHeader"],
 [data-testid="stToolbar"],
 [data-testid="stDecoration"] {
     background: #DCE8D9 !important;
 }
-
-
-/* SIDEBAR */
 
 [data-testid="stSidebar"] {
     background: #C8D9C7 !important;
     border-right: 1px solid #B6CCB5;
 }
 
-
-/* PAGE HERO */
-
 .assessment-hero {
     background: linear-gradient(
-        120deg,
-        #163D2B 0%,
-        #236B45 65%,
-        #3D8758 100%
+        120deg, #163D2B 0%, #236B45 65%, #3D8758 100%
     );
-
     padding: 35px 38px;
     border-radius: 20px;
     color: white;
     margin-bottom: 28px;
-
     box-shadow: 0 8px 22px rgba(24,66,42,0.16);
 }
 
@@ -102,18 +84,13 @@ header[data-testid="stHeader"] {
     color: white !important;
     font-size: 32px;
     line-height: 1.3;
-    margin: 0 0 12px 0;
 }
 
 .assessment-hero p {
     color: #E1EEE3 !important;
     font-size: 14px;
     line-height: 1.8;
-    margin: 0;
 }
-
-
-/* SECTION CARDS */
 
 .section-card {
     background: white;
@@ -122,7 +99,6 @@ header[data-testid="stHeader"] {
     border-radius: 15px;
     padding: 23px 26px;
     margin-bottom: 20px;
-
     box-shadow: 0 4px 14px rgba(40,75,47,0.055);
     scroll-margin-top: 90px;
 }
@@ -138,40 +114,12 @@ header[data-testid="stHeader"] {
 .section-card h3 {
     color: #1E4930 !important;
     font-size: 22px;
-    margin: 0 0 10px 0;
 }
 
 .section-card p {
     color: #58695B;
     font-size: 13px;
     line-height: 1.7;
-    margin: 0;
-}
-
-
-/* IMAGE SELECTION CARD */
-
-.selection-card {
-    background: white;
-    border: 1px solid #DCE6D9;
-    border-radius: 16px;
-    padding: 25px;
-
-    box-shadow: 0 4px 14px rgba(40,75,47,0.055);
-}
-
-.selection-heading {
-    color: #245536;
-    font-size: 19px;
-    font-weight: 750;
-    margin-bottom: 8px;
-}
-
-.selection-description {
-    color: #718174;
-    font-size: 13px;
-    line-height: 1.6;
-    margin-bottom: 15px;
 }
 
 .dataset-count {
@@ -184,9 +132,6 @@ header[data-testid="stHeader"] {
     margin-top: 12px;
 }
 
-
-/* BUTTONS */
-
 .stButton > button,
 .stDownloadButton > button {
     background: #286B43 !important;
@@ -195,18 +140,12 @@ header[data-testid="stHeader"] {
     border-radius: 9px !important;
     font-weight: 650 !important;
     padding: 10px 18px !important;
-    transition: 0.2s ease;
 }
 
 .stButton > button:hover,
 .stDownloadButton > button:hover {
     background: #174D30 !important;
-    color: white !important;
-    border: none !important;
 }
-
-
-/* IMAGE DISPLAY CARDS */
 
 .image-panel {
     background: white;
@@ -215,24 +154,26 @@ header[data-testid="stHeader"] {
     border-radius: 14px;
     padding: 20px;
     margin-bottom: 10px;
-
     box-shadow: 0 4px 14px rgba(40,75,47,0.055);
 }
 
 .image-panel h3 {
     color: #245536 !important;
     font-size: 18px;
-    margin: 0 0 8px 0;
 }
 
 .image-panel p {
     color: #78877A;
     font-size: 12px;
-    margin: 0;
 }
 
-
-/* IMAGE INFORMATION */
+.image-panel img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 15px;
+    border-radius: 9px;
+}
 
 .info-card {
     background: white;
@@ -240,7 +181,6 @@ header[data-testid="stHeader"] {
     border-radius: 13px;
     padding: 18px;
     min-height: 105px;
-
     box-shadow: 0 3px 10px rgba(40,75,47,0.04);
 }
 
@@ -257,9 +197,6 @@ header[data-testid="stHeader"] {
     overflow-wrap: anywhere;
 }
 
-
-/* COVERAGE METRIC CARDS */
-
 .coverage-card {
     box-sizing: border-box;
     background: white;
@@ -269,22 +206,17 @@ header[data-testid="stHeader"] {
     padding: 18px;
     height: 190px;
     min-height: 190px;
-
     display: flex;
     flex-direction: column;
-
     box-shadow: 0 4px 14px rgba(40,75,47,0.055);
 }
 
 .coverage-icon {
-    flex: 0 0 auto;
     font-size: 25px;
-    line-height: 1.2;
     margin-bottom: 9px;
 }
 
 .coverage-title {
-    box-sizing: border-box;
     color: #315A3C;
     font-size: 14px;
     font-weight: 750;
@@ -297,112 +229,76 @@ header[data-testid="stHeader"] {
     color: #1E4930;
     font-size: 29px;
     font-weight: 800;
-    line-height: 1.2;
     margin-top: auto;
 }
 
 .coverage-description {
     color: #7A887B;
     font-size: 11px;
-    line-height: 1.35;
-    min-height: 15px;
     margin-top: 7px;
 }
 
-/* Keep all four cards visually consistent on narrower screens. */
-@media (max-width: 900px) {
-    .coverage-card {
-        padding: 15px;
-        height: 185px;
-        min-height: 185px;
-    }
-
-    .coverage-title {
-        font-size: 13px;
-        min-height: 36px;
-    }
-
-    .coverage-value {
-        font-size: 25px;
-    }
-}
-
-@media (max-width: 600px) {
-    .coverage-card {
-        padding: 14px;
-        height: 180px;
-        min-height: 180px;
-    }
-
-    .coverage-icon {
-        font-size: 22px;
-    }
-
-    .coverage-title {
-        font-size: 13px;
-        min-height: 35px;
-    }
-
-    .coverage-value {
-        font-size: 24px;
-    }
-}
-
-
-/* CHART CONTAINER */
-
-.chart-card {
+.analysis-summary {
     background: white;
     border: 1px solid #DCE6D9;
-    border-radius: 14px;
-    padding: 15px;
-    box-shadow: 0 4px 14px rgba(40,75,47,0.045);
+    border-left: 5px solid #43865A;
+    border-radius: 15px;
+    padding: 22px 24px;
+    margin: 18px 0 22px;
+    box-shadow: 0 4px 14px rgba(40,75,47,0.055);
 }
 
-
-/* ASSESSMENT TABLE */
-
-.table-card {
-    background: white;
-    border: 1px solid #DCE6D9;
-    border-radius: 14px;
-    padding: 20px;
-    box-shadow: 0 4px 14px rgba(40,75,47,0.045);
+.analysis-summary h3 {
+    color: #1E4930 !important;
 }
 
-
-/* FOOTER */
-
-.footer-box {
-    text-align: center;
-    padding: 22px;
-    margin-top: 35px;
-    border-top: 1px solid #B6CCB5;
-    color: #526B56;
+.analysis-summary-intro {
+    color: #718174;
     font-size: 12px;
+    margin-bottom: 17px;
 }
 
-
-/* RESPONSIVE */
-
-@media (max-width: 768px) {
-
-    .assessment-hero {
-        padding: 27px 22px;
-    }
-
-    .assessment-hero h1 {
-        font-size: 26px;
-    }
-
-    .section-card {
-        padding: 20px;
-    }
-
+.analysis-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
 }
 
+.analysis-summary-item {
+    background: #EDF5EC;
+    border: 1px solid #D0E1CE;
+    border-radius: 11px;
+    padding: 15px;
+}
 
-/* ON THIS PAGE NAVIGATION */
+.analysis-summary-label {
+    color: #638068;
+    font-size: 10px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.analysis-summary-value {
+    color: #245536;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.analysis-summary-detail {
+    color: #627466;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.analysis-summary-conclusion {
+    color: #425A47;
+    background: #F5F8F3;
+    border-radius: 9px;
+    padding: 13px 15px;
+    margin-top: 13px;
+    font-size: 12px;
+    line-height: 1.7;
+}
 
 .on-page-nav {
     display: flex;
@@ -418,100 +314,37 @@ header[data-testid="stHeader"] {
     font-weight: 650;
     padding: 9px 11px;
     border-radius: 8px;
-    transition: background 0.18s ease, color 0.18s ease;
 }
 
 .on-page-nav a:hover {
     background: rgba(255,255,255,0.58);
-    color: #174D30 !important;
 }
 
-
-/* ANALYTICAL SUMMARY */
-
-.analysis-summary {
-    background: #FFFFFF;
-    border: 1px solid #DCE6D9;
-    border-left: 5px solid #43865A;
-    border-radius: 15px;
-    padding: 22px 24px;
-    margin: 18px 0 22px 0;
-    box-shadow: 0 4px 14px rgba(40,75,47,0.055);
-}
-
-.analysis-summary h3 {
-    color: #1E4930 !important;
-    font-size: 19px;
-    margin: 0 0 8px 0;
-}
-
-.analysis-summary-intro {
-    color: #718174;
+.footer-box {
+    text-align: center;
+    padding: 22px;
+    margin-top: 35px;
+    border-top: 1px solid #B6CCB5;
+    color: #526B56;
     font-size: 12px;
-    line-height: 1.6;
-    margin-bottom: 17px;
-}
-
-.analysis-summary-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-}
-
-.analysis-summary-item {
-    background: #EDF5EC;
-    border: 1px solid #D0E1CE;
-    border-radius: 11px;
-    padding: 15px;
-    min-width: 0;
-}
-
-.analysis-summary-label {
-    color: #638068;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.8px;
-    margin-bottom: 7px;
-}
-
-.analysis-summary-value {
-    color: #245536;
-    font-size: 20px;
-    font-weight: 800;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-}
-
-.analysis-summary-detail {
-    color: #627466;
-    font-size: 11px;
-    line-height: 1.5;
-    margin-top: 6px;
-}
-
-.analysis-summary-conclusion {
-    color: #425A47;
-    background: #F5F8F3;
-    border-radius: 9px;
-    padding: 13px 15px;
-    margin-top: 13px;
-    font-size: 12px;
-    line-height: 1.7;
 }
 
 @media (max-width: 700px) {
     .analysis-summary-grid {
         grid-template-columns: 1fr;
     }
-}
 
+    .assessment-hero {
+        padding: 25px 20px;
+    }
 
-.image-panel img {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin-top: 15px;
-    border-radius: 9px;
+    .assessment-hero h1 {
+        font-size: 25px;
+    }
+
+    .section-card {
+        padding: 20px;
+    }
 }
 
 </style>
@@ -536,15 +369,13 @@ def get_image_files():
         repo_type=REPO_TYPE
     )
 
-    image_files = sorted(
+    return sorted(
         file for file in files
         if file.startswith("images/")
         and file.lower().endswith(
             (".png", ".jpg", ".jpeg")
         )
     )
-
-    return image_files
 
 
 # =====================================================
@@ -558,6 +389,144 @@ def get_model():
         "best_model.pth",
         device="cpu"
     )
+
+
+# =====================================================
+# IMAGE TILING CONFIGURATION
+# =====================================================
+
+TILE_SIZE = 256
+TILE_OVERLAP = 64
+TILE_STRIDE = TILE_SIZE - TILE_OVERLAP
+
+
+def generate_tile_positions(length):
+    """
+    Generate tile starting positions.
+    The last tile is aligned with the image boundary.
+    """
+
+    if length <= TILE_SIZE:
+        return [0]
+
+    positions = list(
+        range(0, length - TILE_SIZE + 1, TILE_STRIDE)
+    )
+
+    last_position = length - TILE_SIZE
+
+    if positions[-1] != last_position:
+        positions.append(last_position)
+
+    return positions
+
+
+def pad_tile(tile):
+    """
+    Pad a tile to 256x256 without stretching the image.
+    """
+
+    height, width = tile.shape[:2]
+
+    pad_bottom = TILE_SIZE - height
+    pad_right = TILE_SIZE - width
+
+    if pad_bottom == 0 and pad_right == 0:
+        return tile
+
+    # Use edge padding for very small image dimensions.
+    mode = "reflect" if min(height, width) > 1 else "edge"
+
+    return np.pad(
+        tile,
+        (
+            (0, pad_bottom),
+            (0, pad_right),
+            (0, 0)
+        ),
+        mode=mode
+    )
+
+
+def predict_tiled(image_array):
+    """
+    Perform U-Net inference using overlapping 256x256 tiles.
+
+    The original image dimensions are preserved.
+    Predictions from overlapping regions are combined
+    using pixel-wise majority voting.
+    """
+
+    height, width = image_array.shape[:2]
+
+    model = get_model()
+
+    y_positions = generate_tile_positions(height)
+    x_positions = generate_tile_positions(width)
+
+    # Each pixel stores votes for five land-cover classes.
+    votes = np.zeros(
+        (height, width, 5),
+        dtype=np.uint16
+    )
+
+    total_tiles = len(y_positions) * len(x_positions)
+
+    tile_counter = 0
+
+    progress = st.progress(0)
+
+    for y in y_positions:
+
+        for x in x_positions:
+
+            tile_counter += 1
+
+            tile = image_array[
+                y:min(y + TILE_SIZE, height),
+                x:min(x + TILE_SIZE, width)
+            ]
+
+            actual_height, actual_width = tile.shape[:2]
+
+            tile = pad_tile(tile)
+
+            # Run U-Net prediction on the 256x256 tile.
+            tile_prediction = predict(
+                model,
+                tile
+            )
+
+            # Remove padded pixels.
+            tile_prediction = tile_prediction[
+                :actual_height,
+                :actual_width
+            ]
+
+            # Accumulate class votes.
+            for class_id in range(5):
+
+                votes[
+                    y:y + actual_height,
+                    x:x + actual_width,
+                    class_id
+                ] += (
+                    tile_prediction == class_id
+                ).astype(np.uint16)
+
+            progress.progress(
+                tile_counter / total_tiles
+            )
+
+    progress.empty()
+
+    # Select the class with the highest number of votes.
+    final_prediction = np.argmax(
+        votes,
+        axis=2
+    ).astype(np.uint8)
+
+    return final_prediction
 
 
 # =====================================================
@@ -579,6 +548,25 @@ def analyse_sample(repo_filename):
         get_model(),
         np.array(image)
     )
+
+    return image, prediction
+
+
+def analyse_uploaded(image_bytes):
+    """
+    Analyse uploaded satellite imagery.
+
+    Original image dimensions are preserved.
+    Large images are processed using overlapping tiles.
+    """
+
+    image = Image.open(
+        BytesIO(image_bytes)
+    ).convert("RGB")
+
+    image_array = np.array(image)
+
+    prediction = predict_tiled(image_array)
 
     return image, prediction
 
@@ -605,9 +593,7 @@ st.html("""
         AI-POWERED LAND COVER ANALYSIS
     </div>
 
-    <h1>
-        🛰️ Land Cover Assessment
-    </h1>
+    <h1>🛰️ Land Cover Assessment</h1>
 
     <p>
         Analyse satellite imagery using the trained U-Net model
@@ -620,17 +606,18 @@ st.html("""
 
 
 # =====================================================
-# ON THIS PAGE — SIDEBAR NAVIGATION
+# SIDEBAR NAVIGATION
 # =====================================================
 
 with st.sidebar:
+
     st.html("""
     <div style="padding: 8px 4px 18px 4px;">
+
         <div style="
             color: #1E4930;
             font-size: 18px;
             font-weight: 800;
-            letter-spacing: 0.5px;
             margin-bottom: 24px;
         ">
             🌳 ECO ANALYTICS
@@ -655,12 +642,13 @@ with st.sidebar:
             <a href="#assessment-details">06&nbsp; Assessment Details</a>
             <a href="#csv-export">07&nbsp; CSV Export</a>
         </nav>
+
     </div>
     """)
 
 
 # =====================================================
-# SELECT SATELLITE IMAGE
+# IMAGE SELECTION
 # =====================================================
 
 st.html("""
@@ -673,84 +661,194 @@ st.html("""
     <h3>Select Satellite Image</h3>
 
     <p>
-        Choose an image from the LoveDA test dataset
-        to begin the land-cover assessment process.
+        Choose an image from the LoveDA test dataset or upload
+        your own satellite image for land-cover analysis.
     </p>
 
 </div>
 """)
 
-try:
-
-    image_files = get_image_files()
-
-except Exception as e:
-
-    st.error(
-        f"Unable to retrieve LoveDA dataset: {e}"
-    )
-
-    st.stop()
-
-
-if not image_files:
-
-    st.warning("No satellite images were found.")
-    st.stop()
-
-
-image_options = {
-    os.path.basename(path): path
-    for path in image_files
-}
-
-
-selected_name = st.selectbox(
-    "Choose a satellite image from the LoveDA test dataset",
-    list(image_options.keys())
+source = st.radio(
+    "Choose image source",
+    ["LoveDA Sample Dataset", "Upload Your Own Image"],
+    horizontal=True,
+    key="image_source"
 )
 
-selected_path = image_options[selected_name]
+current_source_key = None
 
 
-st.html(f"""
-<div class="dataset-count">
-    🗂️ &nbsp; <strong>{len(image_files):,}</strong>
-    satellite images available in the LoveDA test dataset.
-</div>
-""")
+# =====================================================
+# SAMPLE DATASET
+# =====================================================
 
-
-st.write("")
-
-if st.button(
-    "🔍 Analyse Selected Image",
-    type="primary",
-    use_container_width=False
-):
+if source == "LoveDA Sample Dataset":
 
     try:
-
-        with st.spinner("Running U-Net segmentation..."):
-
-            image, prediction = analyse_sample(
-                selected_path
-            )
-
-        st.session_state["image_result"] = (
-            image,
-            prediction,
-            selected_name,
-            selected_path
-        )
-
-        st.success(
-            "Image analysis completed successfully."
-        )
+        image_files = get_image_files()
 
     except Exception as e:
+        st.error(f"Unable to retrieve LoveDA dataset: {e}")
+        st.stop()
 
-        st.error(f"Analysis failed: {e}")
+    if not image_files:
+        st.warning("No satellite images were found.")
+        st.stop()
+
+    image_options = {
+        os.path.basename(path): path
+        for path in image_files
+    }
+
+    selected_name = st.selectbox(
+        "Choose a satellite image from the LoveDA test dataset",
+        list(image_options.keys())
+    )
+
+    selected_path = image_options[selected_name]
+
+    current_source_key = f"loveda::{selected_path}"
+
+    st.html(f"""
+    <div class="dataset-count">
+        🗂️ &nbsp; <strong>{len(image_files):,}</strong>
+        satellite images available in the LoveDA test dataset.
+    </div>
+    """)
+
+    if st.button(
+        "🔍 Analyse Selected Image",
+        type="primary"
+    ):
+
+        try:
+
+            with st.spinner("Running U-Net segmentation..."):
+
+                image, prediction = analyse_sample(selected_path)
+
+            st.session_state["image_result"] = (
+                image,
+                prediction,
+                selected_name
+            )
+
+            st.session_state["image_result_source"] = (
+                current_source_key
+            )
+
+            st.success("Image analysis completed successfully.")
+
+        except Exception as e:
+            st.error(f"Analysis failed: {e}")
+
+
+# =====================================================
+# UPLOAD YOUR OWN IMAGE
+# =====================================================
+
+else:
+
+    uploaded_file = st.file_uploader(
+        "Upload your satellite image",
+        type=["png", "jpg", "jpeg"],
+        help="Upload one RGB satellite image in PNG, JPG or JPEG format."
+    )
+
+    if uploaded_file is not None:
+
+        image_bytes = uploaded_file.getvalue()
+
+        upload_hash = hashlib.sha256(
+            image_bytes
+        ).hexdigest()
+
+        current_source_key = (
+            f"upload::{uploaded_file.name}::{upload_hash}"
+        )
+
+        try:
+
+            preview_image = Image.open(
+                BytesIO(image_bytes)
+            ).convert("RGB")
+
+            st.image(
+                preview_image,
+                caption=f"Image preview: {uploaded_file.name}",
+                use_container_width=True
+            )
+
+            image_width, image_height = preview_image.size
+
+            st.caption(
+                f"Original image resolution: "
+                f"{image_width} × {image_height} pixels"
+            )
+
+            st.info(
+                f"""
+                **Image preprocessing**
+
+                - Original image dimensions will be preserved.
+                - The image will be divided into {TILE_SIZE} × {TILE_SIZE}
+                  pixel patches.
+                - Adjacent patches overlap by {TILE_OVERLAP} pixels.
+                - Predictions will be combined into one segmentation map.
+
+                Images from other sensors, locations or resolutions may
+                produce less reliable predictions because the model was
+                trained using the LoveDA dataset.
+                """
+            )
+
+            if st.button(
+                "🔍 Analyse Uploaded Image",
+                type="primary"
+            ):
+
+                try:
+
+                    with st.spinner(
+                        "Processing satellite image using U-Net..."
+                    ):
+
+                        image, prediction = analyse_uploaded(
+                            image_bytes
+                        )
+
+                    st.session_state["image_result"] = (
+                        image,
+                        prediction,
+                        uploaded_file.name
+                    )
+
+                    st.session_state["image_result_source"] = (
+                        current_source_key
+                    )
+
+                    st.success(
+                        "Uploaded image analysis completed successfully."
+                    )
+
+                except Exception as e:
+
+                    st.error(
+                        f"Analysis failed: {e}"
+                    )
+
+        except Exception as e:
+
+            st.error(
+                "The uploaded file could not be opened as a valid image. "
+                f"Please upload another PNG, JPG or JPEG file. Details: {e}"
+            )
+
+    else:
+
+        st.info(
+            "Upload a satellite image to preview and analyse it."
+        )
 
 
 # =====================================================
@@ -759,16 +857,18 @@ if st.button(
 
 if (
     "image_result" in st.session_state
-    and st.session_state["image_result"][3] == selected_path
+    and current_source_key is not None
+    and st.session_state.get("image_result_source")
+    == current_source_key
 ):
 
-    image, prediction, image_name, _ = (
+    image, prediction, image_name = (
         st.session_state["image_result"]
     )
 
 
     # =================================================
-    # 02 SEGMENTATION RESULTS
+    # SEGMENTATION RESULTS
     # =================================================
 
     st.write("")
@@ -794,10 +894,13 @@ if (
         f"Analysed image: {image_name}"
     )
 
-    # Convert both images to embedded PNG data so each image can
-    # be displayed inside its own styled image card.
     original_buffer = BytesIO()
-    image.save(original_buffer, format="PNG")
+
+    image.save(
+        original_buffer,
+        format="PNG"
+    )
+
     original_base64 = base64.b64encode(
         original_buffer.getvalue()
     ).decode("utf-8")
@@ -805,37 +908,87 @@ if (
     segmentation_image = Image.fromarray(
         cv.colorize(prediction).astype(np.uint8)
     )
+
+    # Blend the original image with the segmentation map.
+    # The original image remains visible beneath the class colours.
+    overlay_image = Image.blend(
+        image.convert("RGB"),
+        segmentation_image.convert("RGB"),
+        alpha=0.45
+    )
+
     segmentation_buffer = BytesIO()
-    segmentation_image.save(segmentation_buffer, format="PNG")
+
+    segmentation_image.save(
+        segmentation_buffer,
+        format="PNG"
+    )
+
     segmentation_base64 = base64.b64encode(
         segmentation_buffer.getvalue()
     ).decode("utf-8")
 
-    left, right = st.columns(2)
+    overlay_buffer = BytesIO()
 
-    with left:
+    overlay_image.save(
+        overlay_buffer,
+        format="PNG"
+    )
+
+    overlay_base64 = base64.b64encode(
+        overlay_buffer.getvalue()
+    ).decode("utf-8")
+
+    original_col, segmentation_col, overlay_col = st.columns(3)
+
+    with original_col:
 
         st.html(f"""
         <div class="image-panel">
+
             <h3>🛰️ Original Satellite Image</h3>
-            <p>Input image from the LoveDA test dataset</p>
+
+            <p>Original satellite image used as the U-Net input</p>
+
             <img
                 src="data:image/png;base64,{original_base64}"
                 alt="Original satellite image"
             >
+
         </div>
         """)
 
-    with right:
+    with segmentation_col:
 
         st.html(f"""
         <div class="image-panel">
+
             <h3>🗺️ U-Net Segmentation Map</h3>
+
             <p>Predicted land-cover classification</p>
+
             <img
                 src="data:image/png;base64,{segmentation_base64}"
-                alt="U-Net predicted land-cover segmentation map"
+                alt="U-Net segmentation map"
             >
+
+        </div>
+        """)
+
+    with overlay_col:
+
+        st.html(f"""
+        <div class="image-panel">
+
+            <h3>🎨 Segmentation Overlay</h3>
+
+            <p>45% segmentation colour blended with the original image</p>
+
+            <img
+                src="data:image/png;base64,{overlay_base64}"
+                alt="Segmentation overlay on the original satellite image"
+            >
+
         </div>
         """)
 
@@ -850,7 +1003,7 @@ if (
 
 
     # =================================================
-    # 03 IMAGE INFORMATION
+    # IMAGE INFORMATION
     # =================================================
 
     st.write("")
@@ -879,9 +1032,7 @@ if (
         st.html(f"""
         <div class="info-card">
 
-            <div class="info-label">
-                IMAGE NAME
-            </div>
+            <div class="info-label">IMAGE NAME</div>
 
             <div class="info-value" style="font-size:15px;">
                 {image_name}
@@ -895,9 +1046,7 @@ if (
         st.html(f"""
         <div class="info-card">
 
-            <div class="info-label">
-                IMAGE RESOLUTION
-            </div>
+            <div class="info-label">IMAGE RESOLUTION</div>
 
             <div class="info-value">
                 {image.width} × {image.height} px
@@ -911,9 +1060,7 @@ if (
         st.html(f"""
         <div class="info-card">
 
-            <div class="info-label">
-                TOTAL VALID PIXELS
-            </div>
+            <div class="info-label">TOTAL VALID PIXELS</div>
 
             <div class="info-value">
                 {valid_pixels:,}
@@ -924,7 +1071,7 @@ if (
 
 
     # =================================================
-    # 04 LAND COVER ASSESSMENT
+    # LAND COVER ASSESSMENT
     # =================================================
 
     st.write("")
@@ -946,11 +1093,6 @@ if (
 
     </div>
     """)
-
-
-    # =================================================
-    # COVERAGE METRIC CARDS
-    # =================================================
 
     metric_data = [
 
@@ -988,7 +1130,6 @@ if (
 
     ]
 
-
     cols = st.columns(4)
 
     for col, (
@@ -1005,13 +1146,9 @@ if (
             <div class="coverage-card"
                  style="border-top-color: {border_color};">
 
-                <div class="coverage-icon">
-                    {icon}
-                </div>
+                <div class="coverage-icon">{icon}</div>
 
-                <div class="coverage-title">
-                    {label}
-                </div>
+                <div class="coverage-title">{label}</div>
 
                 <div class="coverage-value">
                     {value:.2f}%
@@ -1024,7 +1161,6 @@ if (
             </div>
             """)
 
-
     st.caption(
         "Coverage percentages are calculated using the total "
         "valid classified pixels as the denominator."
@@ -1036,7 +1172,10 @@ if (
     # =================================================
 
     class_percentages = [
-        (str(class_name).replace("_", " ").title(), float(value))
+        (
+            str(class_name).replace("_", " ").title(),
+            float(value)
+        )
         for class_name, value in zip(cv.CLASSES, percentages)
     ]
 
@@ -1048,101 +1187,130 @@ if (
 
     dominant_class, dominant_percentage = ranked_classes[0]
 
-    if len(ranked_classes) > 1:
-        second_class, second_percentage = ranked_classes[1]
-        distribution_insight = (
-            f"{dominant_class} is the most prevalent class, accounting "
-            f"for {dominant_percentage:.2f}% of classified pixels, "
-            f"followed by {second_class} at {second_percentage:.2f}%."
-        )
-    else:
-        distribution_insight = (
-            f"{dominant_class} is the only land-cover class detected "
-            f"in this image, accounting for {dominant_percentage:.2f}% "
-            f"of classified pixels."
-        )
+    second_class, second_percentage = ranked_classes[1]
+
+    distribution_insight = (
+        f"{dominant_class} is the most prevalent class, "
+        f"accounting for {dominant_percentage:.2f}% of classified "
+        f"pixels, followed by {second_class} at "
+        f"{second_percentage:.2f}%."
+    )
 
     green_space = float(grouped["Green space %"])
     impervious_surface = float(grouped["Impervious %"])
-    coverage_difference = abs(green_space - impervious_surface)
+
+    coverage_difference = abs(
+        green_space - impervious_surface
+    )
 
     if green_space > impervious_surface:
+
         comparison_text = (
-            f"Green space coverage is higher than impervious surface "
-            f"coverage by {coverage_difference:.2f} percentage points."
+            f"Green space coverage is higher than impervious "
+            f"surface coverage by {coverage_difference:.2f} "
+            f"percentage points."
         )
+
     elif impervious_surface > green_space:
+
         comparison_text = (
-            f"Impervious surface coverage is higher than green space "
-            f"coverage by {coverage_difference:.2f} percentage points."
+            f"Impervious surface coverage is higher than green "
+            f"space coverage by {coverage_difference:.2f} "
+            f"percentage points."
         )
+
     else:
+
         comparison_text = (
-            "Green space and impervious surface have equal coverage "
-            "in this image."
+            "Green space and impervious surface have equal coverage."
         )
 
     st.html(f"""
     <div class="analysis-summary">
+
         <h3>📌 Analytical Summary</h3>
+
         <div class="analysis-summary-intro">
             Key observations generated from the U-Net prediction
             for the selected satellite image.
         </div>
 
         <div class="analysis-summary-grid">
+
             <div class="analysis-summary-item">
+
                 <div class="analysis-summary-label">
                     DOMINANT LAND-COVER CLASS
                 </div>
+
                 <div class="analysis-summary-value">
                     {dominant_class}
                 </div>
+
                 <div class="analysis-summary-detail">
                     {dominant_percentage:.2f}% of valid classified pixels
                 </div>
+
             </div>
 
             <div class="analysis-summary-item">
+
                 <div class="analysis-summary-label">
                     GREEN SPACE COVERAGE
                 </div>
+
                 <div class="analysis-summary-value">
                     {green_space:.2f}%
                 </div>
+
                 <div class="analysis-summary-detail">
                     Percentage of pixels classified as vegetation
                 </div>
+
             </div>
 
             <div class="analysis-summary-item">
+
                 <div class="analysis-summary-label">
                     IMPERVIOUS SURFACE COVERAGE
                 </div>
+
                 <div class="analysis-summary-value">
                     {impervious_surface:.2f}%
                 </div>
+
                 <div class="analysis-summary-detail">
                     Combined building and road coverage
                 </div>
+
             </div>
+
         </div>
 
         <div class="analysis-summary-conclusion">
-            <strong>Coverage comparison:</strong> {comparison_text}
+
+            <strong>Coverage comparison:</strong>
+            {comparison_text}
+
             <br>
+
             <strong>Land cover distribution insight:</strong>
             {distribution_insight}
+
             <br>
-            <strong>Assessment basis:</strong> {valid_pixels:,} valid
-            classified pixels. Ignored pixels are excluded.
+
+            <strong>Assessment basis:</strong>
+            {valid_pixels:,} valid classified pixels.
+            Ignored pixels are excluded.
+
         </div>
+
     </div>
     """)
 
 
     # =================================================
-    # 05 LAND COVER DISTRIBUTION
+    # LAND COVER DISTRIBUTION
     # =================================================
 
     st.write("")
@@ -1165,7 +1333,6 @@ if (
     </div>
     """)
 
-
     chart_data = pd.DataFrame({
 
         "Land Cover": cv.CLASSES,
@@ -1174,13 +1341,7 @@ if (
 
     })
 
-
     left, right = st.columns(2)
-
-
-    # =================================================
-    # PIE CHART
-    # =================================================
 
     with left:
 
@@ -1207,29 +1368,17 @@ if (
 
         fig.update_layout(
             height=400,
-            margin=dict(
-                l=20,
-                r=20,
-                t=65,
-                b=20
-            ),
+            margin=dict(l=20, r=20, t=65, b=20),
             legend_title_text="Land Cover",
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(
-                color="#31543A"
-            )
+            font=dict(color="#31543A")
         )
 
         st.plotly_chart(
             fig,
             use_container_width=True
         )
-
-
-    # =================================================
-    # BAR CHART
-    # =================================================
 
     with right:
 
@@ -1256,26 +1405,16 @@ if (
 
         fig.update_layout(
             height=400,
-            margin=dict(
-                l=20,
-                r=30,
-                t=65,
-                b=20
-            ),
+            margin=dict(l=20, r=30, t=65, b=20),
             showlegend=False,
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(
-                color="#31543A"
-            ),
+            font=dict(color="#31543A"),
             yaxis=dict(
                 title="Coverage (%)",
                 range=[
                     0,
-                    max(
-                        100,
-                        float(max(percentages)) * 1.15
-                    )
+                    max(100, float(max(percentages)) * 1.15)
                 ],
                 gridcolor="#E4ECE1"
             )
@@ -1288,7 +1427,7 @@ if (
 
 
     # =================================================
-    # 06 ASSESSMENT DETAILS
+    # ASSESSMENT DETAILS
     # =================================================
 
     st.write("")
@@ -1310,7 +1449,6 @@ if (
     </div>
     """)
 
-
     table_data = chart_data.copy()
 
     table_data = table_data.sort_values(
@@ -1321,7 +1459,6 @@ if (
     table_data["Coverage (%)"] = (
         table_data["Coverage (%)"].round(2)
     )
-
 
     st.dataframe(
         table_data,
@@ -1346,15 +1483,31 @@ if (
         }
     )
 
-
     st.caption(
         f"Total valid pixels analysed: {valid_pixels:,}"
     )
 
 
     # =================================================
-    # CSV EXPORT
+    # CSV AND PNG EXPORT
     # =================================================
+
+    st.html("""
+    <div class="section-card" id="csv-export">
+
+        <div class="section-number">
+            STEP 06 — EXPORT RESULTS
+        </div>
+
+        <h3>Download Assessment Results</h3>
+
+        <p>
+            Export the calculated land-cover statistics and
+            the generated segmentation map.
+        </p>
+
+    </div>
+    """)
 
     export_data = table_data.copy()
 
@@ -1368,9 +1521,6 @@ if (
         index=False
     ).encode("utf-8")
 
-
-    st.html('<div id="csv-export" style="scroll-margin-top: 90px;"></div>')
-
     st.download_button(
         label="📥 Download Assessment Results (CSV)",
         data=csv_data,
@@ -1381,12 +1531,13 @@ if (
         mime="text/csv"
     )
 
-    # Prepare the predicted segmentation map as a downloadable PNG.
     segmentation_export_buffer = BytesIO()
+
     segmentation_image.save(
         segmentation_export_buffer,
         format="PNG"
     )
+
     segmentation_png = segmentation_export_buffer.getvalue()
 
     st.download_button(
@@ -1412,10 +1563,10 @@ else:
         <h3>Start Your Land Cover Assessment</h3>
 
         <p>
-            Select a satellite image from the LoveDA dataset
-            and click the Analyse Selected Image button.
-            The U-Net model will generate a segmentation map
-            and calculate the land-cover coverage.
+            Choose an image from the LoveDA dataset or upload
+            your own satellite image. Click the corresponding
+            analyse button to generate a segmentation map and
+            calculate land-cover coverage.
         </p>
 
     </div>
